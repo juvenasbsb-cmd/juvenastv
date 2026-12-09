@@ -5,7 +5,7 @@
     return;
   }
   firebase.initializeApp(window.FIREBASE_CONFIG);
-  const auth = firebase.auth(), db = firebase.firestore(), storage = firebase.storage();
+  const auth = firebase.auth(), db = firebase.firestore();
   const form = document.getElementById('loginForm'), panel = document.getElementById('panel');
   auth.onAuthStateChanged(user => {
     panel.hidden = !user; form.hidden = !!user;
@@ -18,27 +18,77 @@
   });
   document.getElementById('logout').onclick = () => auth.signOut();
   document.getElementById('saveAd').onclick = async () => {
-    const file = document.getElementById('media').files[0];
-    const advertiser = document.getElementById('advertiser').value.trim();
-    if (!file || !advertiser) { status.textContent = 'Informe o anunciante e selecione um arquivo.'; return; }
-    if (!['video/mp4','video/webm','image/jpeg','image/png','image/webp'].includes(file.type)) {
-      status.textContent = 'Formato não permitido.'; return;
-    }
-    if (file.size > 150 * 1024 * 1024) { status.textContent = 'Arquivo maior que 150 MB.'; return; }
-    try {
-      status.textContent = 'Enviando arquivo...';
-      const ref = storage.ref('ads/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g,'_'));
-      await ref.put(file);
-      const url = await ref.getDownloadURL();
-      await db.collection('ads').add({
-        advertiser, url, type: file.type.startsWith('video/') ? 'video' : 'image',
-        duration: Math.max(3, Math.min(120, Number(document.getElementById('duration').value) || 10)),
-        active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  const file = document.getElementById('media').files[0];
+  const advertiser = document.getElementById('advertiser').value.trim();
+
+  if (!file || !advertiser) {
+    status.textContent = 'Informe o anunciante e selecione um arquivo.';
+    return;
+  }
+
+  if (!['video/mp4','video/webm','image/jpeg','image/png','image/webp'].includes(file.type)) {
+    status.textContent = 'Formato não permitido.';
+    return;
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    status.textContent = 'Arquivo maior que 50 MB.';
+    return;
+  }
+
+  try {
+    status.textContent = 'Preparando envio...';
+
+    const user = auth.currentUser;
+    if (!user) throw new Error('Faça login novamente.');
+
+    await user.getIdToken(true);
+
+    const supabaseClient = window.supabase.createClient(
+      'https://tbzilobymbxvxfbgqilm.supabase.co',
+      'sb_publishable_XzG7Pnv7yNkhSjEBMLzvmw_aFJoLasb',
+      {
+        accessToken: async () => await auth.currentUser.getIdToken()
+      }
+    );
+
+    const nomeArquivo = Date.now() + '_' +
+      file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    status.textContent = 'Enviando arquivo...';
+
+    const { data, error } = await supabaseClient
+      .storage.from('anuncios')
+      .upload(nomeArquivo, file, {
+        contentType: file.type,
+        upsert: false
       });
-      status.textContent = 'Anúncio cadastrado.';
-      document.getElementById('media').value = ''; loadAds();
-    } catch(err) { status.textContent = err.message; }
-  };
+
+    if (error) throw error;
+
+    const { data: publicData } = supabaseClient
+      .storage.from('anuncios')
+      .getPublicUrl(data.path);
+
+    await db.collection('ads').add({
+      advertiser,
+      url: publicData.publicUrl,
+      storagePath: data.path,
+      type: file.type.startsWith('video/') ? 'video' : 'image',
+      duration: Math.max(3, Math.min(120,
+        Number(document.getElementById('duration').value) || 10)),
+      active: true,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    status.textContent = 'Anúncio cadastrado!';
+    document.getElementById('media').value = '';
+    loadAds();
+
+  } catch (err) {
+    status.textContent = 'Erro: ' + err.message;
+  }
+};
   async function loadAds() {
     const area = document.getElementById('ads'); area.textContent = 'Carregando...';
     try {
