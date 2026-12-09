@@ -1,4 +1,4 @@
-const firebaseConfig = {
+window.FIREBASE_CONFIG = {
     apiKey: "AIzaSyBOQU5th1IoJ_0toKnnSdXkHfdhWBn40d8",
     authDomain: "juvenastv.firebaseapp.com",
     projectId: "juvenastv",
