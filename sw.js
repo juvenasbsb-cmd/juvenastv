@@ -1,4 +1,4 @@
-const CACHE_NAME = 'juvenastv-v1';
+const CACHE_NAME = 'juvenastv-v2';
 
 self.addEventListener('install', event => {
   event.waitUntil(
