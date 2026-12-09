@@ -1,5 +1,3 @@
-// Substitua os valores abaixo pela configuração do seu app Web no Firebase.
-// Esta configuração identifica o projeto; não coloque senhas ou chaves privadas aqui.
 const firebaseConfig = {
     apiKey: "AIzaSyBOQU5th1IoJ_0toKnnSdXkHfdhWBn40d8",
     authDomain: "juvenastv.firebaseapp.com",
