@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JuvenasTV Player</title><link rel="stylesheet" href="style.css"></head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
 <body class="player"><div id="screen"><p>JuvenasTV — carregando anúncios...</p></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('JuvenasTV instalado'))
+      .catch(error => console.error('Erro:', error));
+  });
+}
+</script>
 <script src="firebase-config.js"></script><script src="player.js"></script></body></html>
