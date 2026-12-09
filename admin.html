@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração - JuvenasTV</title><link rel="stylesheet" href="style.css">
+</head>
+<body><main class="wrap">
+  <h1>Painel JuvenasTV</h1>
+  <p>Entre com o e-mail e a senha cadastrados no Firebase Authentication.</p>
+  <form id="loginForm">
+    <label>E-mail <input id="email" type="email" required></label>
+    <label>Senha <input id="password" type="password" required></label>
+    <button>Entrar</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="panel" hidden>
+    <h2>Novo anúncio</h2>
+    <label>Nome do anunciante <input id="advertiser"></label>
+    <label>Arquivo de vídeo ou imagem <input id="media" type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp"></label>
+    <label>Duração da imagem (segundos) <input id="duration" type="number" min="3" max="120" value="10"></label>
+    <button id="saveAd" type="button">Salvar anúncio</button>
+    <h2>Anúncios cadastrados</h2><div id="ads"></div>
+    <button id="logout" type="button">Sair</button>
+  </section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="firebase-config.js"></script><script src="admin.js"></script>
+</body></html>

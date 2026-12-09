@@ -1,0 +1,58 @@
+(() => {
+  const status = document.getElementById('status');
+  if (!window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey === 'COLOQUE_AQUI') {
+    status.textContent = 'Falta conectar a configuração do seu aplicativo Web do Firebase.';
+    return;
+  }
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  const auth = firebase.auth(), db = firebase.firestore(), storage = firebase.storage();
+  const form = document.getElementById('loginForm'), panel = document.getElementById('panel');
+  auth.onAuthStateChanged(user => {
+    panel.hidden = !user; form.hidden = !!user;
+    if (user) { status.textContent = 'Conectado.'; loadAds(); }
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await auth.signInWithEmailAndPassword(email.value.trim(), password.value); }
+    catch(err) { status.textContent = err.message; }
+  });
+  document.getElementById('logout').onclick = () => auth.signOut();
+  document.getElementById('saveAd').onclick = async () => {
+    const file = document.getElementById('media').files[0];
+    const advertiser = document.getElementById('advertiser').value.trim();
+    if (!file || !advertiser) { status.textContent = 'Informe o anunciante e selecione um arquivo.'; return; }
+    if (!['video/mp4','video/webm','image/jpeg','image/png','image/webp'].includes(file.type)) {
+      status.textContent = 'Formato não permitido.'; return;
+    }
+    if (file.size > 150 * 1024 * 1024) { status.textContent = 'Arquivo maior que 150 MB.'; return; }
+    try {
+      status.textContent = 'Enviando arquivo...';
+      const ref = storage.ref('ads/' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g,'_'));
+      await ref.put(file);
+      const url = await ref.getDownloadURL();
+      await db.collection('ads').add({
+        advertiser, url, type: file.type.startsWith('video/') ? 'video' : 'image',
+        duration: Math.max(3, Math.min(120, Number(document.getElementById('duration').value) || 10)),
+        active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      status.textContent = 'Anúncio cadastrado.';
+      document.getElementById('media').value = ''; loadAds();
+    } catch(err) { status.textContent = err.message; }
+  };
+  async function loadAds() {
+    const area = document.getElementById('ads'); area.textContent = 'Carregando...';
+    try {
+      const snap = await db.collection('ads').orderBy('createdAt','desc').get();
+      area.innerHTML = '';
+      snap.forEach(doc => {
+        const d = doc.data(), row = document.createElement('p');
+        row.textContent = `${d.advertiser || 'Anunciante'} — ${d.type} — ${d.active ? 'Ativo' : 'Pausado'} `;
+        const toggle = document.createElement('button'); toggle.textContent = d.active ? 'Pausar' : 'Ativar';
+        toggle.onclick = async () => { await doc.ref.update({active: !d.active}); loadAds(); };
+        const del = document.createElement('button'); del.textContent = 'Excluir';
+        del.onclick = async () => { if(confirm('Excluir este anúncio?')) { await doc.ref.delete(); loadAds(); } };
+        row.append(toggle, del); area.append(row);
+      });
+    } catch(err) { area.textContent = err.message; }
+  }
+})();

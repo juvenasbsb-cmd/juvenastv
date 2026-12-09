@@ -1,0 +1,21 @@
+JUVENASTV — pacote inicial
+
+IMPORTANTE: estes arquivos ainda NÃO formam um aplicativo pronto. É um ponto de partida.
+Antes de funcionar, será necessário:
+1. Criar um aplicativo Web no Firebase e preencher firebase-config.js.
+2. Configurar Authentication (e-mail/senha).
+3. Configurar Firestore e Storage com regras revisadas.
+4. Configurar o UID correto do administrador nas regras do Firestore e Storage.
+5. Publicar em hospedagem HTTPS.
+
+O painel e o player usam Firebase compat via CDN.
+O player pode exigir um toque inicial para permitir reprodução automática no navegador.
+Não há cache offline implementado nesta versão.
+
+Coleção esperada no Firestore: ads
+Campos: advertiser, url, type ('video' ou 'image'), duration, active, createdAt.
+
+Segurança:
+- Não publique regras de teste abertas.
+- As regras fornecidas são exemplos iniciais e devem ser revisadas antes de uso real.
+- Nunca compartilhe senha ou credenciais privadas.
